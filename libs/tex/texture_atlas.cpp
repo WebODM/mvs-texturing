@@ -29,7 +29,9 @@ input_range_add(mve::FloatImage::ConstPtr image) {
     std::size_t const n = image->get_value_amount();
     float lo = std::numeric_limits<float>::max();
     float hi = std::numeric_limits<float>::lowest();
+#ifndef _MSC_VER
     #pragma omp simd reduction(min:lo) reduction(max:hi)
+#endif
     for (std::size_t i = 0; i < n; ++i) {
         lo = p[i] < lo ? p[i] : lo;
         hi = p[i] > hi ? p[i] : hi;
@@ -50,7 +52,9 @@ input_range_clamp(mve::FloatImage::Ptr image) {
     if (lo > hi) return;
     float * p = image->get_data_pointer();
     std::size_t const n = image->get_value_amount();
+#ifndef _MSC_VER
     #pragma omp simd
+#endif
     for (std::size_t i = 0; i < n; ++i) {
         float v = p[i] > lo ? p[i] : lo;
         p[i] = v < hi ? v : hi;
