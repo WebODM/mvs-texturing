@@ -16,6 +16,7 @@
 #include <mve/image_io.h>
 
 #include "material_lib.h"
+#include "texture_atlas.h"
 
 void
 MaterialLib::save_to_files(std::string const & prefix) const {
@@ -48,7 +49,9 @@ MaterialLib::save_to_files(std::string const & prefix) const {
     for (Material const & material : *this) {
         std::string filename = prefix + "_" + material.name + "_map_Kd";
         if (material.diffuse_map->get_type() == mve::IMAGE_TYPE_FLOAT){
-            mve::image::save_tiff_float_file(std::dynamic_pointer_cast<mve::FloatImage>(material.diffuse_map), filename + ".tif");
+            mve::FloatImage::Ptr map = std::dynamic_pointer_cast<mve::FloatImage>(material.diffuse_map);
+            input_range_clamp(map);
+            mve::image::save_tiff_float_file(map, filename + ".tif");
         }else if (material.diffuse_map->get_type() == mve::IMAGE_TYPE_UINT16){
             mve::image::save_tiff_16_file(std::dynamic_pointer_cast<mve::RawImage>(material.diffuse_map), filename + ".tif");
         }else{

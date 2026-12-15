@@ -16,6 +16,47 @@
 
 #include "texture_atlas.h"
 
+#include <limits>
+#include <mutex>
+
+static std::mutex input_range_mutex;
+static float input_range_min = std::numeric_limits<float>::max();
+static float input_range_max = std::numeric_limits<float>::lowest();
+
+void
+input_range_add(mve::FloatImage::ConstPtr image) {
+    float const * p = image->get_data_pointer();
+    std::size_t const n = image->get_value_amount();
+    float lo = std::numeric_limits<float>::max();
+    float hi = std::numeric_limits<float>::lowest();
+    #pragma omp simd reduction(min:lo) reduction(max:hi)
+    for (std::size_t i = 0; i < n; ++i) {
+        lo = p[i] < lo ? p[i] : lo;
+        hi = p[i] > hi ? p[i] : hi;
+    }
+    std::lock_guard<std::mutex> lock(input_range_mutex);
+    if (lo < input_range_min) input_range_min = lo;
+    if (hi > input_range_max) input_range_max = hi;
+}
+
+void
+input_range_clamp(mve::FloatImage::Ptr image) {
+    float lo, hi;
+    {
+        std::lock_guard<std::mutex> lock(input_range_mutex);
+        lo = input_range_min;
+        hi = input_range_max;
+    }
+    if (lo > hi) return;
+    float * p = image->get_data_pointer();
+    std::size_t const n = image->get_value_amount();
+    #pragma omp simd
+    for (std::size_t i = 0; i < n; ++i) {
+        float v = p[i] > lo ? p[i] : lo;
+        p[i] = v < hi ? v : hi;
+    }
+}
+
 
 TextureAtlas::TextureAtlas(unsigned int size, mve::ImageType type, bool grayscale) :
     size(size), padding(size >> 7), finalized(false), grayscale(grayscale) {

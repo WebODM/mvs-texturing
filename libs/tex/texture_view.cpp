@@ -10,6 +10,7 @@
 #include <math/matrix.h>
 
 #include "texture_view.h"
+#include "texture_atlas.h"
 
 TEX_NAMESPACE_BEGIN
 
@@ -57,6 +58,10 @@ TextureView::load_image(void) {
             std::cerr << "Failed to load " << image_file << ": " << e.what();
             exit(1);
         }
+    }
+
+    if (image->get_type() == mve::IMAGE_TYPE_FLOAT){
+        input_range_add(std::dynamic_pointer_cast<mve::FloatImage>(image));
     }
 
     // Assure images have always at least 3 channels

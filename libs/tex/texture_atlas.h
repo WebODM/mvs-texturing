@@ -22,6 +22,9 @@
 #include "texture_patch.h"
 #include "rectangular_bin.h"
 
+void input_range_add(mve::FloatImage::ConstPtr image);
+void input_range_clamp(mve::FloatImage::Ptr image);
+
 /**
   * Class representing a texture atlas.
   */
